@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unsere kleine Ewigkeit</title>
+    <style>
+        :root {
+            --bg: #0b0d15;
+            --card: rgba(20, 18, 30, 0.55);
+            --accent: #ff4d6d;
+            --accent-soft: rgba(255, 77, 109, 0.25);
+            --text: #f8f1f5;
+            --text-dim: #b9a8c0;
+            --gold: #ffd700;
+            --cream: #fff5e6;
+            --green: #2ecc71;
+            --glow: rgba(255, 77, 109, 0.35);
+            --transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            background: var(--bg);
+            background-image:
+                radial-gradient(circle at 20% 30%, rgba(40, 30, 60, 0.6) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(20, 20, 40, 0.7) 0%, transparent 40%);
+            color: var(--text);
+            font-family: 'Segoe UI', 'Noto Sans', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Copos de nieve */
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: rgba(255,255,255,0.6);
+            font-size: 12px;
+            pointer-events: none;
+            z-index: 1;
+            will-change: transform, opacity;
+            user-select: none;
+            animation: snow-fall linear forwards;
+        }
+
+        @keyframes snow-fall {
+            0% { transform: translateY(-20px) rotate(0deg); }
+            100% { transform: translateY(110vh) rotate(720deg); }
+        }
+
+        /* Luces de Navidad */
+        .xmas-light {
+            position: absolute;
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 2;
+            opacity: 0.8;
+            box-shadow: 0 0 8px currentColor;
+        }
+
+        @keyframes blink {
+            from { opacity: 0.4; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Decoraciones navideñas estáticas arriba del contador y foto */
+        .xmas-decor {
+            position: absolute;
+            top: 28vh;
+            font-size: 2rem;
+            pointer-events: auto;
+            z-index: 100;
+            transition: var(--transition);
+            cursor: default;
+        }
+        .xmas-decor:hover {
+            filter: drop-shadow(0 0 12px var(--gold)) drop-shadow(0 0 24px var(--gold));
+            transform: scale(1.15);
+        }
+        .xmas-decor.santa { left: 4%; }
+        .xmas-decor.tree { left: 11%; }
+        .xmas-decor.snowman { left: 18%; }
+
+        header {
+            text-align: center;
+            margin: 50px 0 40px 0;
+            position: relative;
+            z-index: 10;
+        }
+
+        header h1 {
+            font-size: clamp(1.8rem, 6vw, 3rem);
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--text);
+            margin-bottom: 14px;
+            text-shadow: 0 0 25px var(--glow);
+        }
+
+        .date-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--card);
+            border: 1px solid rgba(255, 77, 109, 0.3);
+            padding: 8px 22px;
+            border-radius: 40px;
+            color: #ff9aa2;
+            font-size: 0.85rem;
+            letter-spacing: 1.5px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+            animation: pulse-light 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse-light {
+            0%, 100% { box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 15px rgba(255,77,109,0.15); }
+            50% { box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 25px rgba(255,77,109,0.3); }
+        }
+
+        main {
+            display: flex;
+            gap: 40px;
+            justify-content: center;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            max-width: 1000px;
+            width: 100%;
+            padding: 0 20px 100px 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Foto */
+        .photo-card {
+            position: relative;
+            width: clamp(260px, 36vw, 400px);
+            height: clamp(260px, 36vw, 400px);
+            background: var(--card);
+            border: 1px solid rgba(255, 77, 109, 0.3);
+            border-radius: 24px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 25px 70px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.04);
+            cursor: pointer;
+            overflow: hidden;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .photo-card:hover {
+            border-color: rgba(255,77,109,0.5);
+            box-shadow: 0 25px 70px rgba(0,0,0,0.6), 0 0 40px var(--glow);
+            transform: translateY(-4px);
+        }
+
+        .photo-card.clicked { transform: scale(0.97); border-color: var(--accent); }
+
+        .photo-inner {
+            width: 100%; height: 100%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .photo-img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            border-radius: 22px;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.7s ease;
+        }
+
+        .photo-placeholder {
+            font-size: 1.05rem;
+            color: var(--text-dim);
+            text-align: center;
+            padding: 40px 25px;
+            z-index: 3;
+            letter-spacing: 0.5px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+            max-width: 80%;
+            line-height: 1.6;
+        }
+
+        .photo-frame {
+            position: absolute;
+            inset: 6px;
+            border: 2px solid rgba(255,77,109,0.25);
+            border-radius: 18px;
+            pointer-events: none;
+            z-index: 2;
+            box-shadow: inset 0 0 40px rgba(255,77,109,0.12);
+        }
+
+        /* Contadores */
+        .counter-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            width: clamp(300px, 40vw, 520px);
+        }
+
+        .counter-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+        }
+
+        .counter-box {
+            background: var(--card);
+            border: 1px solid rgba(255,77,109,0.18);
+            border-radius: 18px;
+            padding: 20px 12px;
+            backdrop-filter: blur(16px);
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .counter-box:hover {
+            border-color: var(--accent);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255,77,109,0.12);
+        }
+
+        .counter-value {
+            font-size: 2.1rem;
+            font-weight: 800;
+            color: var(--text);
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+            text-shadow: 0 0 15px rgba(255,77,109,0.25);
+        }
+
+        .counter-label {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            margin-top: 8px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        /* Dias juntos - mismo color que los otros contadores, sin dorado */
+        #val-days {
+            font-size: 2.6rem;
+            color: var(--text);
+        }
+
+        /* Corazon en llamas en TAGE ZUSAMMEN (total-row) */
+        .total-box {
+            flex: 1;
+            background: var(--card);
+            border: 1px solid rgba(255,77,109,0.15);
+            border-radius: 18px;
+            padding: 16px 12px;
+            text-align: center;
+            backdrop-filter: blur(16px);
+        }
+
+        .total-box.fire-box {
+            background: rgba(255,77,109,0.08);
+            border-color: var(--accent);
+            box-shadow: 0 0 25px var(--glow);
+        }
+
+        .total-value {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.2;
+        }
+
+        .total-label {
+            font-size: 0.68rem;
+            color: var(--text-dim);
+            margin-top: 6px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .fire-heart {
+            display: inline-block;
+            font-size: 1.8rem;
+            animation: flame 3.2s ease-in-out infinite alternate;
+            margin-left: 6px;
+        }
+        @keyframes flame {
+            0% { transform: scale(1); opacity: 1; filter: drop-shadow(0 0 4px #ff4d6d); }
+            50% { transform: scale(1.3); opacity: 0.8; filter: drop-shadow(0 0 18px #ffaa00); }
+            100% { transform: scale(1); opacity: 1; filter: drop-shadow(0 0 4px #ff4d6d); }
+        }
+
+        /* Frase romantica debajo de contadores (como en foto) */
+        .footer-phrase {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: var(--text-dim);
+            max-width: 720px;
+            font-style: italic;
+            padding: 0 20px;
+        }
+        .footer-phrase b { color: #ff9aa2; }
+
+        /* Tagline al FINAL de toda la pagina - color crema pastel */
+        .footer-tagline {
+            margin-top: 40px;
+            margin-bottom: 60px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--cream);
+            font-weight: normal;
+            letter-spacing: 2px;
+        }
+
+        /* Texto final alemán al final de pagina */
+        .final-text {
+            margin-top: 0;
+            text-align: center;
+            font-size: 1.05rem;
+            line-height: 1.8;
+            color: var(--text-dim);
+            max-width: 720px;
+            padding: 0 20px;
+            font-style: italic;
+        }
+        .final-text b { color: #ff9aa2; font-weight: 600; }
+
+        /* Editor secreto (modal) */
+        #editor-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.88);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .editor-content {
+            background: rgba(15, 13, 25, 0.95);
+            border: 1px solid rgba(255,77,109,0.35);
+            border-radius: 28px;
+            padding: 40px 32px;
+            max-width: 520px;
+            width: 100%;
+            position: relative;
+            box-shadow: 0 30px 100px rgba(0,0,0,0.8);
+            backdrop-filter: blur(24px);
+            animation: editor-in 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        @keyframes editor-in {
+            from { opacity: 0; transform: translateY(30px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .editor-close {
+            position: absolute;
+            top: 16px; right: 20px;
+            background: rgba(255,77,109,0.12);
+            border: 1px solid var(--accent-light);
+            color: var(--text);
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+        .editor-close:hover { background: var(--accent); color: #fff; }
+
+        .editor-content h3 {
+            font-size: 1.25rem;
+            margin-bottom: 24px;
+            color: var(--text);
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .editor-field { margin-bottom: 20px; }
+
+        .editor-field label {
+            display: block;
+            font-size: 0.78rem;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+        }
+
+        .editor-field input,
+        .editor-field textarea {
+            width: 100%;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,77,109,0.2);
+            color: var(--text);
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.98rem;
+            transition: var(--transition);
+        }
+
+        .editor-field input:focus,
+        .editor-field textarea:focus {
+            outline: none;
+            border-color: rgba(255,77,109,0.5);
+            box-shadow: 0 0 18px rgba(255,77,109,0.2);
+        }
+
+        .editor-field textarea { min-height: 80px; resize: vertical; }
+
+        .editor-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 24px;
+        }
+
+        .btn {
+            padding: 10px 22px;
+            border-radius: 12px;
+            border: none;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #c41e3a);
+            color: white;
+        }
+        .btn-primary:hover { filter: brightness(1.1); box-shadow: 0 0 25px var(--glow); }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-dim);
+            border: 1px solid var(--text-dim);
+        }
+        .btn-ghost:hover { color: #fff; border-color: #fff; }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .counter-row { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+            .counter-box:nth-child(4), .counter-box:nth-child(5) { display: none; }
+            header h1 { font-size: 1.9rem; }
+            main { flex-direction: column; align-items: center; }
+            .photo-card { width: 85vw; height: 85vw; max-width: 340px; max-height: 340px; }
+            .xmas-decor { font-size: 1.6rem; top: 30vh; left: auto; position: static; display: inline-block; margin: 0 10px; }
+        }
+
+        .edit-active .photo-card { border-color: var(--accent); }
+    </style>
+</head>
+<body>
+
+    <!-- Decoraciones navideñas estáticas arriba del contador y foto -->
+    <div class="xmas-decor santa" title="Santa">🎅</div>
+    <div class="xmas-decor tree" title="Baum">🎄</div>
+    <div class="xmas-decor snowman" title="Schneemann">☃️</div>
+
+    <header>
+        <h1 id="page-title">Seitdem alles begann</h1>
+        <div class="date-badge">08. Juni 2026 ❤</div>
+    </header>
+
+    <main>
+        <div class="photo-card" id="photoCard">
+            <div class="photo-inner">
+                <img id="photoImg" class="photo-img" alt="Unser Foto">
+                <div class="photo-frame"></div>
+                <div id="photoPlaceholder" class="photo-placeholder"></div>
+            </div>
+        </div>
+
+        <div class="counter-panel">
+            <div class="counter-row">
+                <div class="counter-box"><div class="counter-value" id="val-months">0</div><div class="counter-label">Monate</div></div>
+                <div class="counter-box"><div class="counter-value" id="val-days">0</div><div class="counter-label">Tage</div></div>
+                <div class="counter-box"><div class="counter-value" id="val-hours">0</div><div class="counter-label">Stunden</div></div>
+                <div class="counter-box"><div class="counter-value" id="val-minutes">0</div><div class="counter-label">Minuten</div></div>
+                <div class="counter-box"><div class="counter-value" id="val-seconds">0</div><div class="counter-label">Sekunden</div></div>
+            </div>
+            <div class="total-row">
+                <div class="total-box fire-box">
+                    <div class="total-value" id="val-total-days">0</div>
+                    <div class="total-label">Tage zusammen <span class="fire-heart">❤️‍🔥</span></div>
+                </div>
+                <div class="total-box">
+                    <div class="total-value" id="val-total-seconds">0</div>
+                    <div class="total-label">Sekunden mit dir</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Frase romantica debajo de contadores, como en la foto -->
+        <div class="footer-phrase" id="page-footer-phrase">
+            Mit dir fühlen sich selbst die gewöhnlichsten Tage besonders an.<br>
+            Auf all die kleinen y grandes Abenteuer, die noch vor uns liegen.<br>
+            Ich würde mich immer wieder für dich entscheiden. ❤
+        </div>
+    </main>
+
+    <!-- Tagline al FINAL de toda la pagina -->
+    <div class="footer-tagline">
+        Für immer wir zwei | Mit Liebe gemacht
+    </div>
+
+    <!-- Editor secreto -->
+    <div id="editor-modal">
+        <div class="editor-content">
+            <button class="editor-close" onclick="closeEditor()">✕</button>
+            <h3>Geheimer Editor</h3>
+
+            <div class="editor-field">
+                <label>Haupttitel</label>
+                <input type="text" id="edit-title" value="Seitdem alles begann">
+            </div>
+
+            <div class="editor-field">
+                <label>Foto hochladen</label>
+                <input type="file" id="edit-file" accept="image/*">
+            </div>
+
+            <div class="editor-field">
+                <label>Fußzeile</label>
+                <textarea id="edit-footer">Mit dir fühlen sich selbst die gewöhnlichsten Tage besonders an. Auf all die kleinen y grandes Abenteuer, die noch vor uns liegen. Ich würde mich immer wieder für dich entscheiden. ❤</textarea>
+            </div>
+
+            <div class="editor-actions">
+                <button class="btn btn-ghost" onclick="closeEditor()">Schließen</button>
+                <button class="btn btn-primary" onclick="applyEdits()">Änderungen speichern</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== CONFIG ==========
+        const START_DATE = new Date('2026-06-08T00:00:00');
+
+        // Lista de fotos de la carpeta FOTOS (para GitHub Pages)
+        const PHOTO_FILES = [
+            'FOTOS/IMG_20260530_202118.jpg',
+            'FOTOS/IMG_20260531_121543.jpg',
+            'FOTOS/IMG_20260617_133703.jpg',
+            'FOTOS/Screenshot_2026-06-25-06-43-52-723_com.google.android.apps.photos.jpg',
+            'FOTOS/IMG_20260625_212320_9.jpg',
+            'FOTOS/IMG_20260625_214403_TIMEBURST4.jpg',
+            'FOTOS/Screenshot_2026-07-13-01-56-43-553_com.google.android.apps.photos.jpg',
+            'FOTOS/Screenshot_2026-07-13-09-57-43-648_com.google.android.apps.photos.jpg',
+            'FOTOS/IMG_20260921_165030.jpg',
+            'FOTOS/DJI_20260923_185254_175.jpg',
+            'FOTOS/DJI_20260923_185457_185.jpg',
+            'FOTOS/IMG_20260923_192654.jpg',
+            'FOTOS/IMG_20260924_170201.jpg',
+            'FOTOS/IMG_20261031_150423.jpg',
+            'FOTOS/VID_20260830_130013_exported_18092.jpg',
+            'FOTOS/DJI_20260912_180151_66_null_video_exported_2472.jpg'
+        ];
+
+        // ========== FORMAT NUMEROS ==========
+        function formatThousands(n) {
+            return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        }
+
+        // ========== CONTADOR ==========
+        function updateCountdown() {
+            const now = new Date();
+            const diffMs = now - START_DATE;
+
+            const totalSeconds = Math.floor(diffMs / 1000);
+            const totalDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+            const start = new Date(START_DATE);
+            let y = now.getFullYear() - start.getFullYear();
+            let mo = now.getMonth() - start.getMonth();
+            let d = now.getDate() - start.getDate();
+            let h = now.getHours() - start.getHours();
+            let mi = now.getMinutes() - start.getMinutes();
+            let s = now.getSeconds() - start.getSeconds();
+
+            if (s < 0) { s += 60; mi--; }
+            if (mi < 0) { mi += 60; h--; }
+            if (h < 0) { h += 24; d--; }
+            if (d < 0) {
+                const pm = new Date(now.getFullYear(), now.getMonth(), 0);
+                d += pm.getDate();
+                mo--;
+            }
+            if (mo < 0) { mo += 12; y--; }
+
+            const totalMonths = y * 12 + mo;
+
+            document.getElementById('val-months').textContent = totalMonths;
+            document.getElementById('val-days').textContent = formatThousands(d);
+            document.getElementById('val-hours').textContent = h;
+            document.getElementById('val-minutes').textContent = mi;
+            document.getElementById('val-seconds').textContent = formatThousands(s);
+            document.getElementById('val-total-days').textContent = formatThousands(totalDays);
+            document.getElementById('val-total-seconds').textContent = formatThousands(totalSeconds);
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // ========== FOTO ALEATORIA AL CARGAR ==========
+        function loadRandomPhoto() {
+            const randomIndex = Math.floor(Math.random() * PHOTO_FILES.length);
+            const randomPhoto = PHOTO_FILES[randomIndex];
+            const photoImg = document.getElementById('photoImg');
+            const photoPlaceholder = document.getElementById('photoPlaceholder');
+
+            photoImg.src = randomPhoto;
+            photoImg.style.display = 'block';
+            photoImg.style.opacity = '1';
+            photoPlaceholder.style.display = 'none';
+
+            // Manejo si la imagen falla al cargar
+            photoImg.onerror = function() {
+                photoImg.style.display = 'none';
+                photoPlaceholder.style.display = 'block';
+                photoPlaceholder.textContent = 'Unser gemeinsames Foto<br><br>Klicke 4-mal, um den Editor zu öffnen';
+            };
+        }
+
+        // ========== NIEVE ==========
+        const snowStyle = document.createElement('style');
+        snowStyle.textContent = `
+            @keyframes snow-fall {
+                0% { transform: translateY(-20px) rotate(0deg); }
+                100% { transform: translateY(110vh) rotate(720deg); }
+            }
+            .snowflake {
+                position: absolute;
+                top: -10px;
+                color: rgba(255,255,255,0.6);
+                font-size: 12px;
+                pointer-events: none;
+                z-index: 1;
+                will-change: transform, opacity;
+                user-select: none;
+                animation: snow-fall linear forwards;
+            }
+        `;
+        document.head.appendChild(snowStyle);
+
+        function createSnowflake() {
+            const flake = document.createElement('div');
+            flake.className = 'snowflake';
+            flake.innerHTML = Math.random() > 0.5 ? '❅' : '❆';
+            flake.style.left = Math.random() * 100 + 'vw';
+            flake.style.fontSize = (10 + Math.random() * 20) + 'px';
+            flake.style.opacity = 0.4 + Math.random() * 0.6;
+            flake.style.animationDuration = (6 + Math.random() * 6) + 's';
+            flake.style.animationDelay = Math.random() * 2 + 's';
+            document.body.appendChild(flake);
+            setTimeout(() => flake.remove(), 12000);
+        }
+
+        setInterval(createSnowflake, 200);
+
+        // ========== LUCES NAVIDAD ==========
+        function createXmasLights() {
+            const colors = ['#ff4d6d', '#ffd700', '#2ecc71', '#ffb7c5', '#ffffff', '#e91e63'];
+            for (let i = 0; i < 120; i++) {
+                const light = document.createElement('div');
+                light.className = 'xmas-light';
+                light.style.left = Math.random() * 100 + 'vw';
+                light.style.top = Math.random() * 100 + 'vh';
+                light.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                light.style.boxShadow = `0 0 10px ${light.style.backgroundColor}`;
+                light.style.animation = `blink ${1 + Math.random() * 2}s infinite alternate`;
+                document.body.appendChild(light);
+            }
+        }
+
+        const lightStyle = document.createElement('style');
+        lightStyle.textContent = `
+            @keyframes blink {
+                from { opacity: 0.4; transform: scale(0.8); }
+                to { opacity: 1; transform: scale(1.2); }
+            }
+        `;
+        document.head.appendChild(lightStyle);
+
+        createXmasLights();
+
+        // ========== FOTO SECRETO (4 clics) ==========
+        const photoCard = document.getElementById('photoCard');
+        let clickCount = 0;
+        let clickTimer = null;
+
+        photoCard.addEventListener('click', (e) => {
+            if (document.getElementById('editor-modal').style.display === 'block') return;
+
+            clickCount++;
+            photoCard.classList.add('clicked');
+            setTimeout(() => photoCard.classList.remove('clicked'), 200);
+
+            if (clickTimer) clearTimeout(clickTimer);
+            clickTimer = setTimeout(() => { clickCount = 0; }, 1500);
+
+            if (clickCount >= 4) {
+                clickCount = 0;
+                clearTimeout(clickTimer);
+                openEditor();
+            }
+        });
+
+        // ========== EDITOR ==========
+        const editorModal = document.getElementById('editor-modal');
+        const editTitle = document.getElementById('edit-title');
+        const editFile = document.getElementById('edit-file');
+        const editFooter = document.getElementById('edit-footer');
+        const pageTitle = document.getElementById('page-title');
+        const pageFooterPhrase = document.getElementById('page-footer-phrase');
+        const photoImg = document.getElementById('photoImg');
+        const photoPlaceholder = document.getElementById('photoPlaceholder');
+
+        function openEditor() {
+            document.body.classList.add('edit-active');
+            editTitle.value = pageTitle.textContent;
+            editFooter.value = pageFooterPhrase.innerHTML;
+            editorModal.style.display = 'flex';
+        }
+
+        function closeEditor() {
+            document.body.classList.remove('edit-active');
+            editorModal.style.display = 'none';
+        }
+
+        function applyEdits() {
+            pageTitle.textContent = editTitle.value.trim() || 'Seitdem alles begann';
+            pageFooterPhrase.innerHTML = editFooter.value.trim() || 'Mit dir fühlen sich selbst die gewöhnlichsten Tage besonders an. ❤';
+            closeEditor();
+        }
+
+        editFile.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                photoImg.src = ev.target.result;
+                photoImg.style.display = 'block';
+                photoImg.style.opacity = '1';
+                photoPlaceholder.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        });
+
+        editorModal.addEventListener('click', (e) => {
+            if (e.target === editorModal) closeEditor();
+        });
+
+        // ========== ENTRADA SUAVE ==========
+        window.addEventListener('load', () => {
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 1.2s ease';
+            setTimeout(() => { document.body.style.opacity = '1'; }, 100);
+            loadRandomPhoto();
+        });
+    </script>
+</body>
+</html>
